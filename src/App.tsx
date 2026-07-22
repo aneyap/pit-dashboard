@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNetworkTables, NTData } from './useNetworkTables';
+import AnalysisDashboard from './Analysis';
 
 const ROBOT_IP = '10.65.60.2';
 
@@ -376,7 +377,7 @@ function DriverDashboard({ ntData, isLive, publishRPMTrim, publishAngleTrim }: {
   );
 }
 
-type View = 'pit' | 'driver';
+type View = 'pit' | 'driver' | 'analysis';
 
 export default function App() {
   const [view, setView] = useState<View>('pit');
@@ -398,11 +399,11 @@ export default function App() {
           )}
         </div>
         <div style={{ display: 'flex', gap: 4, background: '#18181b', borderRadius: 10, padding: 4, border: '1px solid #27272a' }}>
-          {(['pit', 'driver'] as View[]).map(v => (
-            <button key={v} onClick={() => setView(v)} style={{ background: view === v ? '#27272a' : 'transparent', color: view === v ? '#f4f4f5' : '#71717a', border: 'none', borderRadius: 7, padding: '5px 16px', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-              {v === 'pit' ? 'Pit' : 'Driver Station'}
-            </button>
-          ))}
+         {(['pit', 'driver', 'analysis'] as View[]).map(v => (
+  <button key={v} onClick={() => setView(v)} style={{ ... }}>
+    {v === 'pit' ? 'Pit' : v === 'driver' ? 'Driver Station' : '📊 Analysis'}
+  </button>
+))}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: '#18181b', border: '1px solid #27272a', borderRadius: 8, padding: '6px 12px' }}>
           <div style={{ width: 7, height: 7, borderRadius: '50%', background: isLive ? '#10b981' : '#52525b', boxShadow: isLive ? '0 0 6px #10b98180' : 'none' }} />
@@ -413,8 +414,10 @@ export default function App() {
       </div>
 
       {view === 'pit'
-        ? <PitDashboard ntData={ntData} isLive={isLive} />
-        : <DriverDashboard ntData={ntData} isLive={isLive} publishRPMTrim={publishRPMTrim} publishAngleTrim={publishAngleTrim} />}
+  ? <PitDashboard ntData={ntData} isLive={isLive} />
+  : view === 'driver'
+  ? <DriverDashboard ntData={ntData} isLive={isLive} publishRPMTrim={publishRPMTrim} publishAngleTrim={publishAngleTrim} />
+  : <AnalysisDashboard />}
     </div>
   );
 }
