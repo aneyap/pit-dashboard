@@ -35,49 +35,41 @@ CAN_NODES = [
     'Node_23_FeederPusher', 'Node_15_FeederFloor',
 ]
 
-last_data_time = time.time()
-
-def init_nt():
-    try:
-        print(f'🚀 Connecting to {ROBOT_IP}...')
-        NetworkTables.initialize(server=ROBOT_IP)
-        print('⏳ Waiting for connection...')
-    except Exception as e:
-        print(f'❌ NT4 init error: {e}')
+last_successful_poll = 0
 
 def connection_listener(connected, info):
-    global last_data_time
+    global last_successful_poll
     nt_data['connected'] = connected
     status = '✅ Connected to robot' if connected else '❌ Disconnected from robot'
     print(status)
     if connected:
-        last_data_time = time.time()
+        last_successful_poll = time.time()
 
 def poll_nt():
-    global last_data_time
+    global last_successful_poll
     while True:
         try:
-            # Check if we're getting data
             current_time = time.time()
-            time_since_last_data = current_time - last_data_time
             
-            # If no data in 2 seconds, mark as disconnected
-            if time_since_last_data > 2.0:
+            # If no successful poll in 3 seconds, mark disconnected
+            if current_time - last_successful_poll > 3.0:
                 nt_data['connected'] = False
                 time.sleep(0.5)
                 continue
             
             sd = NetworkTables.getTable('AdvantageKit').getSubTable('RealOutputs')
             
-            # Try to read CAN fault - if this fails, we're not connected
+            # Read CAN fault - this will fail if not connected
             can_fault = sd.getSubTable('PitApp').getSubTable('Alerts').getString('CAN_Fault', None)
-            if can_fault is not None:
-                nt_data['connected'] = True
-                last_data_time = current_time
-            else:
+            
+            if can_fault is None:
                 nt_data['connected'] = False
                 time.sleep(0.5)
                 continue
+            
+            # We got data, mark as connected
+            nt_data['connected'] = True
+            last_successful_poll = current_time
             
             nt_data['canFaultSummary'] = can_fault
             nt_data['sluggishCommand'] = sd.getSubTable('PitApp').getSubTable('Alerts').getString('SluggishCommand', 'OK')
@@ -133,8 +125,13 @@ def trim_angle():
 
 if __name__ == '__main__':
     NetworkTables.addConnectionListener(connection_listener)
-    init_nt()
+    print(f'🚀 Connecting to {ROBOT_IP}...')
+    try:
+        NetworkTables.initialize(server=ROBOT_IP)
+    except Exception as e:
+        print(f'❌ NT4 init error: {e}')
+    
     poll_thread = threading.Thread(target=poll_nt, daemon=True)
     poll_thread.start()
     print('\n🌐 Backend running on http://localhost:3001\n')
-    app.run(port=3001, debug=False)
+    app.run(port=3002, debug=False)

@@ -52,7 +52,7 @@ export function useNetworkTables(): NTHook {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch('http://localhost:3001/api/data');
+        const res = await fetch('http://localhost:3002/api/data');
         const newData = await res.json();
         setData(newData);
       } catch (e) {
@@ -69,7 +69,7 @@ export function useNetworkTables(): NTHook {
   }, []);
 
   const publishRPMTrim = (v: number) => {
-    fetch('http://localhost:3001/api/trim/rpm', {
+    fetch('http://localhost:3002/api/trim/rpm', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ value: v }),
@@ -77,7 +77,7 @@ export function useNetworkTables(): NTHook {
   };
 
   const publishAngleTrim = (v: number) => {
-    fetch('http://localhost:3001/api/trim/angle', {
+    fetch('http://localhost:3002/api/trim/angle', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ value: v }),
