@@ -2,6 +2,212 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: dark;
+  --pit-black: #0b111a;
+  --pit-cyan: #00BAFF;
+  --pit-aqua: #33BECC;
+  --pit-blue: #1179EE;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--pit-black);
+}
+
 body {
-  background-color: #09090b; 
+  margin: 0;
+  min-width: 1180px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 50% -20%, rgba(17, 121, 238, 0.10), transparent 38rem),
+    var(--pit-black);
+  color: #f8fafc;
+  font-family: "SF Pro Display Medium", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+/* The exact team typefaces are used when installed on the pit machine. */
+h1,
+h2,
+.font-headline {
+  font-family: "Chalet Comprime Eighty", Impact, sans-serif;
+}
+
+h2,
+.font-subhead {
+  font-family: "SF Pro Display Light", "SF Pro Display", sans-serif;
+  font-weight: 300;
+}
+
+h3,
+p,
+.font-body {
+  font-family: "SF Pro Display Medium", "SF Pro Display", sans-serif;
+  font-weight: 500;
+}
+
+/* History remains available without changing its data or behavior. */
+.history-page {
+  min-height: calc(100vh - 88px);
+  padding: 30px 28px 50px;
+}
+
+.history-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1120px;
+  margin: 0 auto 18px;
+}
+
+.history-heading h1 {
+  margin: 4px 0 0;
+  color: white;
+  font-size: 30px;
+  letter-spacing: .04em;
+}
+
+.history-heading p,
+.history-empty span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.history-clear-button {
+  border: 1px solid rgba(248, 113, 113, .7);
+  border-radius: 8px;
+  padding: 10px 16px;
+  color: #fecaca;
+  background: rgba(239, 68, 68, .12);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, opacity .15s ease;
+}
+
+.history-clear-button:hover:not(:disabled) {
+  border-color: #f87171;
+  background: rgba(239, 68, 68, .24);
+}
+
+.history-clear-button:disabled {
+  cursor: not-allowed;
+  opacity: .35;
+}
+
+.history-card {
+  max-width: 1120px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid #243041;
+  border-radius: 12px;
+  background: #101925;
+}
+
+.history-error {
+  max-width: 1120px;
+  margin: 0 auto 14px;
+  color: #fca5a5;
+  font-size: 11px;
+}
+
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 70px 20px;
+}
+
+.history-empty strong {
+  font-size: 15px;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.history-table th,
+.history-table td {
+  padding: 13px 15px;
+  border-bottom: 1px solid #243041;
+  text-align: left;
+  font-size: 11px;
+}
+
+.history-table th {
+  color: #64748b;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.history-table td {
+  color: #cbd5e1;
+}
+
+.history-status {
+  border-radius: 999px;
+  padding: 4px 8px;
+  color: #fca5a5;
+  background: rgba(239, 68, 68, .1);
+}
+
+.history-status--complete {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, .1);
+}
+
+.history-status--skipped {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, .1);
+}
+
+.history-table td small {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+}
+
+.eyebrow,
+.tool-count {
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1350px) {
+  body {
+    min-width: 1024px;
+  }
+
+  main.grid {
+    grid-template-columns: minmax(300px, .8fr) minmax(430px, 1.2fr) minmax(300px, .8fr);
+  }
 }

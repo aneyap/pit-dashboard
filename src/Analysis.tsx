@@ -2,21 +2,40 @@ import { useState, useEffect, useRef } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 
 const CAN_NODES = [
-  'Node_21_Hood', 'Node_17_Turret', 'Node_19_ShooterL', 'Node_20_ShooterR',
+  'Node_21_Hood', 'Node_22_HoodEnc', 'Node_17_Turret', 'Node_18_TurretEnc',
+  'Node_19_ShooterL', 'Node_20_ShooterR',
   'Node_24_IntakeL', 'Node_25_IntakeR', 'Node_14_FeederPan',
   'Node_23_FeederPusher', 'Node_15_FeederFloor',
+  'Swerve_FL_Drive', 'Swerve_FL_Steer', 'Swerve_FL_Encoder',
+  'Swerve_FR_Drive', 'Swerve_FR_Steer', 'Swerve_FR_Encoder',
+  'Swerve_BL_Drive', 'Swerve_BL_Steer', 'Swerve_BL_Encoder',
+  'Swerve_BR_Drive', 'Swerve_BR_Steer', 'Swerve_BR_Encoder',
 ];
 
 const DEVICE_NAMES: Record<string, string> = {
   'Node_21_Hood': 'Hood Motor',
-  'Node_17_Turret': 'Turret',
-  'Node_19_ShooterL': 'Shooter L',
-  'Node_20_ShooterR': 'Shooter R',
-  'Node_24_IntakeL': 'Intake L',
-  'Node_25_IntakeR': 'Intake R',
+  'Node_22_HoodEnc': 'Hood Absolute Encoder',
+  'Node_17_Turret': 'Turret Motor',
+  'Node_18_TurretEnc': 'Turret Absolute Encoder',
+  'Node_19_ShooterL': 'Shooter Left Flywheel',
+  'Node_20_ShooterR': 'Shooter Right Flywheel',
+  'Node_24_IntakeL': 'Intake Left Motor',
+  'Node_25_IntakeR': 'Intake Right Motor',
   'Node_14_FeederPan': 'Feeder Pan',
   'Node_23_FeederPusher': 'Feeder Push',
   'Node_15_FeederFloor': 'Feeder Floor',
+  'Swerve_FL_Drive': 'Front Left Drive',
+  'Swerve_FL_Steer': 'Front Left Steer',
+  'Swerve_FL_Encoder': 'Front Left Encoder',
+  'Swerve_FR_Drive': 'Front Right Drive',
+  'Swerve_FR_Steer': 'Front Right Steer',
+  'Swerve_FR_Encoder': 'Front Right Encoder',
+  'Swerve_BL_Drive': 'Back Left Drive',
+  'Swerve_BL_Steer': 'Back Left Steer',
+  'Swerve_BL_Encoder': 'Back Left Encoder',
+  'Swerve_BR_Drive': 'Back Right Drive',
+  'Swerve_BR_Steer': 'Back Right Steer',
+  'Swerve_BR_Encoder': 'Back Right Encoder',
 };
 
 const FIELD_W = 16.54;
@@ -27,6 +46,33 @@ const SVG_H = FIELD_H * scale;
 const toSVG = (mx: number, my: number): [number, number] => [mx * scale, SVG_H - my * scale];
 
 const BACKEND = 'http://localhost:3002';
+
+export interface NexusMatchData {
+  event: Record<string, unknown>;
+  matches: Array<Record<string, unknown>>;
+  schedule: Array<Record<string, unknown>>;
+  videos: unknown[];
+  eventChanged?: boolean;
+}
+
+export async function fetchEventMatches(
+  eventKey: string,
+  teamNumber: string | number,
+): Promise<NexusMatchData> {
+  const response = await fetch(`${BACKEND}/api/nexus/event`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      event_key: eventKey.trim(),
+      team_number: teamNumber,
+    }),
+  });
+  const body = await response.json();
+  if (!response.ok) {
+    throw new Error(body?.error || `Nexus request failed with status ${response.status}`);
+  }
+  return body as NexusMatchData;
+}
 
 interface LogSummary {
   loaded: boolean;
