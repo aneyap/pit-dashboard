@@ -16,7 +16,7 @@ const NEXUS_POLL_INTERVAL_MS = 15_000;
 const TEAM_NUMBER = '6560';
 const NEXUS_BACKEND_URL = (
   process.env.REACT_APP_TELEMETRY_URL ||
-  'http://localhost:3002'
+  'https://pit-backend-6560.loca.lt'
 ).replace(/\/$/, '');
 const NEXUS_WEBSOCKET_URL = `${NEXUS_BACKEND_URL.replace(/^http/, 'ws')}/ws/nexus`;
 

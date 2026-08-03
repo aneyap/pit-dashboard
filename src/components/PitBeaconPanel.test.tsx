@@ -78,7 +78,7 @@ test('submits a Nexus event search and clears prior-event browser history', asyn
 
   await waitFor(() => expect(screen.getAllByText('QM 42')).toHaveLength(2));
   expect(fetchMock).toHaveBeenCalledWith(
-    'http://localhost:3002/api/nexus/event',
+    'https://pit-backend-6560.loca.lt/api/nexus/event',
     expect.objectContaining({
       method: 'POST',
       body: JSON.stringify({ event_key: '2026cafr' }),
@@ -152,7 +152,7 @@ test('submits a custom alphanumeric event key and displays the backend response'
   expect(await screen.findByText('Error 404: Not Found')).toBeInTheDocument();
   expect(screen.queryByText(/Enter a valid Nexus event key/i)).not.toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledWith(
-    'http://localhost:3002/api/nexus/event',
+    'https://pit-backend-6560.loca.lt/api/nexus/event',
     expect.objectContaining({
       method: 'POST',
       body: JSON.stringify({ event_key: 'offseason123' }),
@@ -172,7 +172,7 @@ test('manually clears reactive frontend history and calls the backend delete API
   expect(screen.getByText('No match records yet')).toBeInTheDocument();
   await waitFor(() =>
     expect(fetchMock).toHaveBeenCalledWith(
-      'http://localhost:3002/api/history',
+      'https://pit-backend-6560.loca.lt/api/history',
       { method: 'DELETE' },
     ),
   );

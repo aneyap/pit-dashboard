@@ -45,7 +45,7 @@ const scale = SVG_W / FIELD_W;
 const SVG_H = FIELD_H * scale;
 const toSVG = (mx: number, my: number): [number, number] => [mx * scale, SVG_H - my * scale];
 
-const BACKEND = 'http://localhost:3002';
+const BACKEND = 'https://pit-backend-6560.loca.lt';
 
 export interface NexusMatchData {
   event: Record<string, unknown>;

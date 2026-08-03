@@ -38,7 +38,7 @@ export interface NTHook {
   transport: 'websocket' | 'http' | 'disconnected';
 }
 
-const BACKEND_URL = (process.env.REACT_APP_TELEMETRY_URL || 'http://localhost:3002').replace(/\/$/, '');
+const BACKEND_URL = (process.env.REACT_APP_TELEMETRY_URL || 'https://pit-backend-6560.loca.lt').replace(/\/$/, '');
 const WEBSOCKET_URL = `${BACKEND_URL.replace(/^http/, 'ws')}/ws/telemetry`;
 const HTTP_POLL_INTERVAL_MS = 1000;
 const MAX_RECONNECT_MS = 10_000;
