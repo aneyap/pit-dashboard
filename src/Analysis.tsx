@@ -46,6 +46,7 @@ const SVG_H = FIELD_H * scale;
 const toSVG = (mx: number, my: number): [number, number] => [mx * scale, SVG_H - my * scale];
 
 const BACKEND = 'https://pit-backend-6560.loca.lt';
+const LOCAL_TUNNEL_HEADERS = { 'Bypass-Tunnel-Reminder': 'true' };
 
 export interface NexusMatchData {
   event: Record<string, unknown>;
@@ -61,7 +62,7 @@ export async function fetchEventMatches(
 ): Promise<NexusMatchData> {
   const response = await fetch(`${BACKEND}/api/nexus/event`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { ...LOCAL_TUNNEL_HEADERS, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       event_key: eventKey.trim(),
       team_number: teamNumber,
@@ -99,7 +100,7 @@ export default function AnalysisDashboard() {
   const playRef = useRef<any>(null);
 
   useEffect(() => {
-    fetch(`${BACKEND}/api/log-data`)
+    fetch(`${BACKEND}/api/log-data`, { headers: LOCAL_TUNNEL_HEADERS })
       .then(r => r.json())
       .then(d => { if (d.loaded) { setSummary(d); loadSummary(); } })
       .catch(() => {});
@@ -107,7 +108,7 @@ export default function AnalysisDashboard() {
 
   const loadSummary = async () => {
     try {
-      const res = await fetch(`${BACKEND}/api/log-summary`);
+      const res = await fetch(`${BACKEND}/api/log-summary`, { headers: LOCAL_TUNNEL_HEADERS });
       const d = await res.json();
       if (!d.loaded) return;
       setRpmData((d.rpm_history || []).map((r: any) => ({ time: r.timestamp, rpm: r.value })));
@@ -128,12 +129,16 @@ export default function AnalysisDashboard() {
     const form = new FormData();
     form.append('file', file);
     try {
-      const res = await fetch(`${BACKEND}/api/upload-log`, { method: 'POST', body: form });
+      const res = await fetch(`${BACKEND}/api/upload-log`, {
+        method: 'POST',
+        headers: LOCAL_TUNNEL_HEADERS,
+        body: form,
+      });
       const d = await res.json();
       if (d.ok) {
         setSummary({ loaded: true, filename: d.filename, duration: d.duration, records_count: d.records });
         await loadSummary();
-        const logRes = await fetch(`${BACKEND}/api/log-data`);
+        const logRes = await fetch(`${BACKEND}/api/log-data`, { headers: LOCAL_TUNNEL_HEADERS });
         const logD = await logRes.json();
         setSummary(prev => ({ ...prev, topics: logD.topics }));
       } else {
@@ -161,7 +166,9 @@ export default function AnalysisDashboard() {
   const loadTopicData = async (topic: string) => {
     setSelectedTopic(topic);
     try {
-      const res = await fetch(`${BACKEND}/api/log-topic?name=${encodeURIComponent(topic)}`);
+      const res = await fetch(`${BACKEND}/api/log-topic?name=${encodeURIComponent(topic)}`, {
+        headers: LOCAL_TUNNEL_HEADERS,
+      });
       setTopicData(await res.json());
     } catch (e) {}
   };

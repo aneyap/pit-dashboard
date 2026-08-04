@@ -19,6 +19,7 @@ const NEXUS_BACKEND_URL = (
   'https://pit-backend-6560.loca.lt'
 ).replace(/\/$/, '');
 const NEXUS_WEBSOCKET_URL = `${NEXUS_BACKEND_URL.replace(/^http/, 'ws')}/ws/nexus`;
+const LOCAL_TUNNEL_HEADERS = { 'Bypass-Tunnel-Reminder': 'true' };
 
 interface NexusMatchTimes {
   estimatedQueueTime?: number;
@@ -305,6 +306,7 @@ function useNexusEvent(config: NexusConfig) {
       try {
         const response = await fetch(`${NEXUS_BACKEND_URL}/api/nexus/event/${encodeURIComponent(eventKey)}`, {
           cache: 'no-store',
+          headers: LOCAL_TUNNEL_HEADERS,
         });
         const body = await readResponseBody(response);
         if (!response.ok) {
@@ -366,7 +368,7 @@ function useNexusEvent(config: NexusConfig) {
     try {
       const response = await fetch(`${NEXUS_BACKEND_URL}/api/nexus/event`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...LOCAL_TUNNEL_HEADERS, 'Content-Type': 'application/json' },
         body: JSON.stringify({ event_key: eventKey }),
       });
       const body = await readResponseBody(response);
@@ -466,7 +468,10 @@ export function PitBeaconProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!config.eventKey.trim()) return;
     let active = true;
-    fetch(`${NEXUS_BACKEND_URL}/api/history`, { cache: 'no-store' })
+    fetch(`${NEXUS_BACKEND_URL}/api/history`, {
+      cache: 'no-store',
+      headers: LOCAL_TUNNEL_HEADERS,
+    })
       .then(async (response) => {
         const body = await response.json().catch(() => null);
         if (!response.ok) throw new Error(body?.error || `History sync returned ${response.status}`);
@@ -563,7 +568,7 @@ export function PitBeaconProvider({ children }: { children: ReactNode }) {
     });
     void fetch(`${NEXUS_BACKEND_URL}/api/history`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...LOCAL_TUNNEL_HEADERS, 'Content-Type': 'application/json' },
       body: JSON.stringify({ eventKey: config.eventKey.trim(), entry: completed }),
     });
   };
@@ -601,7 +606,10 @@ export function PitBeaconProvider({ children }: { children: ReactNode }) {
       // In-memory workflow was still cleared.
     }
     try {
-      const response = await fetch(`${NEXUS_BACKEND_URL}/api/history`, { method: 'DELETE' });
+      const response = await fetch(`${NEXUS_BACKEND_URL}/api/history`, {
+        method: 'DELETE',
+        headers: LOCAL_TUNNEL_HEADERS,
+      });
       const body = await response.json().catch(() => null);
       if (!response.ok) throw new Error(body?.error || `History clear returned ${response.status}`);
     } catch (clearError) {

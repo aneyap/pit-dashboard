@@ -40,6 +40,7 @@ export interface NTHook {
 
 const BACKEND_URL = (process.env.REACT_APP_TELEMETRY_URL || 'https://pit-backend-6560.loca.lt').replace(/\/$/, '');
 const WEBSOCKET_URL = `${BACKEND_URL.replace(/^http/, 'ws')}/ws/telemetry`;
+const LOCAL_TUNNEL_HEADERS = { 'Bypass-Tunnel-Reminder': 'true' };
 const HTTP_POLL_INTERVAL_MS = 1000;
 const MAX_RECONNECT_MS = 10_000;
 
@@ -119,7 +120,10 @@ export function useNetworkTables(): NTHook {
     const poll = async () => {
       if (!active || websocketLive) return;
       try {
-        const response = await fetch(`${BACKEND_URL}/api/data`, { cache: 'no-store' });
+        const response = await fetch(`${BACKEND_URL}/api/data`, {
+          cache: 'no-store',
+          headers: LOCAL_TUNNEL_HEADERS,
+        });
         if (!response.ok) throw new Error(`Telemetry bridge returned ${response.status}`);
         acceptSnapshot((await response.json()) as Partial<NTData>, 'http');
       } catch (requestError) {

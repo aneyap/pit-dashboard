@@ -81,6 +81,7 @@ test('submits a Nexus event search and clears prior-event browser history', asyn
     'https://pit-backend-6560.loca.lt/api/nexus/event',
     expect.objectContaining({
       method: 'POST',
+      headers: expect.objectContaining({ 'Bypass-Tunnel-Reminder': 'true' }),
       body: JSON.stringify({ event_key: '2026cafr' }),
     }),
   );
@@ -155,6 +156,7 @@ test('submits a custom alphanumeric event key and displays the backend response'
     'https://pit-backend-6560.loca.lt/api/nexus/event',
     expect.objectContaining({
       method: 'POST',
+      headers: expect.objectContaining({ 'Bypass-Tunnel-Reminder': 'true' }),
       body: JSON.stringify({ event_key: 'offseason123' }),
     }),
   );
@@ -173,7 +175,10 @@ test('manually clears reactive frontend history and calls the backend delete API
   await waitFor(() =>
     expect(fetchMock).toHaveBeenCalledWith(
       'https://pit-backend-6560.loca.lt/api/history',
-      { method: 'DELETE' },
+      {
+        method: 'DELETE',
+        headers: { 'Bypass-Tunnel-Reminder': 'true' },
+      },
     ),
   );
 });
